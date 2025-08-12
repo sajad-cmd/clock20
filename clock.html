@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+    <title>20 min clock</title>
+    <link rel="stylesheet" href="clock.css">
+</head>
+<body>
+    <div class="time">
+        <div class="tn">
+            <div id="timer">20:00</div>
+          </div>
+    <!-- Buttons -->
+      <div class="byu">
+          <button id="toggleBtn">Start Timer</button>
+      </div>
+
+
+    <!-- Alert sound -->
+        <audio id="alertSound" src="https://www.soundjay.com/button/beep-07.wav" preload="auto"></audio>
+    </div>
+    
+   <script>
+    let totalTime = 0;
+    let timerType = "20min";
+    let timerInterval = null;
+    let isRunning = false;
+
+    const timerDisplay = document.getElementById("timer");
+    const alertSound = document.getElementById("alertSound");
+    const toggleBtn = document.getElementById("toggleBtn");
+
+    function updateDisplay() {
+      const minutes = Math.floor(totalTime / 60);
+      const sec = totalTime % 60;
+      timerDisplay.textContent =
+        `${String(minutes).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function playSound() {
+      alertSound.currentTime = 0;
+      alertSound.play().catch(err => console.log("Sound blocked:", err));
+    }
+
+    function startCountdown(seconds, type) {
+      totalTime = seconds;
+      timerType = type;
+
+      clearInterval(timerInterval);
+      updateDisplay();
+
+      timerInterval = setInterval(() => {
+        totalTime--;
+        updateDisplay();
+
+        if (totalTime < 0) {
+          clearInterval(timerInterval);
+
+          playSound();
+
+          setTimeout(() => {
+            if (isRunning) {
+              if (type === "20min") {
+                startCountdown(20, "20sec");
+              } else {
+                startCountdown(1200, "20min");
+              }
+            }
+          }, 1000);
+        }
+      }, 1000);
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (!isRunning) {
+        isRunning = true;
+        toggleBtn.textContent = "Stop Timer";
+        toggleBtn.classList.add("stop");
+
+        // Unlock audio on first click
+        alertSound.volume = 0;
+        alertSound.play().then(() => {
+          alertSound.pause();
+          alertSound.currentTime = 0;
+          alertSound.volume = 1;
+        });
+
+        startCountdown(1200, "20min");
+      } else {
+        isRunning = false;
+        clearInterval(timerInterval);
+        toggleBtn.textContent = "Start Timer";
+        toggleBtn.classList.remove("stop");
+        timerDisplay.textContent = "Stopped";
+      }
+    });
+  </script>
+    <header>
+        <div class="name">
+            <p>20 min clock</p>
+        </div>
+    </header>
+    <div class="main">
+        <main>
+            <div class="pr">
+                <p>this tool help you to decraesse the damage in your eyes by </p>
+                <p>every 20 min you will look into an object 20 meter </p>
+                <p>away for 20 second</p>
+            </div>
+        </main>
+    </div>
+    <footer>
+        <div class="foot">
+            <p>email hello@gmail.com</p>
+            <p>number +964 394 92704</p>
+            <div class="col">
+                <a class="face" href=""><i class="fa-brands fa-facebook"></i></a>
+                <a class="you" href=""><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
